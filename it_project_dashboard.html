@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT 프로젝트 진척도 관리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2C3E50, #3498DB);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255, 255, 255, 0.1) 10px,
+                rgba(255, 255, 255, 0.1) 20px
+            );
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(-100px) translateY(-100px); }
+            100% { transform: translateX(100px) translateY(100px); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard {
+            padding: 30px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            font-size: 14px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .project-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin-bottom: 5px;
+        }
+
+        .project-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-planning { background: #FFE4E1; color: #D63384; }
+        .status-in-progress { background: #E7F3FF; color: #0066CC; }
+        .status-testing { background: #FFF3CD; color: #856404; }
+        .status-completed { background: #D1E7DD; color: #0A5827; }
+        .status-on-hold { background: #F8D7DA; color: #842029; }
+
+        .project-info {
+            margin-bottom: 20px;
+        }
+
+        .project-info p {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .progress-container {
+            margin-bottom: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #E9ECEF;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: #17A2B8;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #DC3545;
+            color: white;
+        }
+
+        .btn-small:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translate(-50%, -60%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #2C3E50;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2C3E50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-cancel {
+            background: #6C757D;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #2C3E50;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>IT 프로젝트 관리 대시보드</h1>
+            <p>프로젝트 진척도를 효율적으로 관리하고 추적하세요</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="controls">
+                <button class="btn" onclick="openModal()">+ 새 프로젝트 추가</button>
+                <select class="filter-select" id="statusFilter" onchange="filterProjects()">
+                    <option value="">모든 상태</option>
+                    <option value="planning">기획 중</option>
+                    <option value="in-progress">진행 중</option>
+                    <option value="testing">테스트</option>
+                    <option value="completed">완료</option>
+                    <option value="on-hold">보류</option>
+                </select>
+                <select class="filter-select" id="priorityFilter" onchange="filterProjects()">
+                    <option value="">모든 우선순위</option>
+                    <option value="high">높음</option>
+                    <option value="medium">보통</option>
+                    <option value="low">낮음</option>
+                </select>
+            </div>
+
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <h3 id="totalProjects">0</h3>
+                    <p>전체 프로젝트</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="activeProjects">0</h3>
+                    <p>진행 중인 프로젝트</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="completedProjects">0</h3>
+                    <p>완료된 프로젝트</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="avgProgress">0%</h3>
+                    <p>평균 진척률</p>
+                </div>
+            </div>
+
+            <div class="projects-grid" id="projectsGrid">
+                <div class="empty-state">
+                    <h3>프로젝트가 없습니다</h3>
+                    <p>새 프로젝트를 추가하여 시작하세요!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 -->
+    <div class="modal" id="projectModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">새 프로젝트 추가</h2>
+            <form id="projectForm">
+                <div class="form-group">
+                    <label for="projectName">프로젝트 명</label>
+                    <input type="text" id="projectName" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">설명</label>
+                    <textarea id="projectDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="projectManager">프로젝트 매니저</label>
+                    <input type="text" id="projectManager" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectTeam">팀</label>
+                    <input type="text" id="projectTeam" placeholder="개발팀, 디자인팀 등">
+                </div>
+                <div class="form-group">
+                    <label for="projectStatus">상태</label>
+                    <select id="projectStatus" required>
+                        <option value="planning">기획 중</option>
+                        <option value="in-progress">진행 중</option>
+                        <option value="testing">테스트</option>
+                        <option value="completed">완료</option>
+                        <option value="on-hold">보류</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="projectPriority">우선순위</label>
+                    <select id="projectPriority" required>
+                        <option value="high">높음</option>
+                        <option value="medium">보통</option>
+                        <option value="low">낮음</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="projectProgress">진척률 (%)</label>
+                    <input type="number" id="projectProgress" min="0" max="100" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="projectStartDate">시작일</label>
+                    <input type="date" id="projectStartDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectEndDate">종료 예정일</label>
+                    <input type="date" id="projectEndDate" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">취소</button>
+                    <button type="submit" class="btn">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let projects = [];
+        let editingProjectId = null;
+
+        // 샘플 데이터 추가
+        function initializeSampleData() {
+            const sampleProjects = [
+                {
+                    id: 1,
+                    name: "모바일 앱 리뉴얼",
+                    description: "사용자 경험 개선을 위한 모바일 앱 전면 리뉴얼",
+                    manager: "김철수",
+                    team: "개발팀, UX팀",
+                    status: "in-progress",
+                    priority: "high",
+                    progress: 65,
+                    startDate: "2024-01-15",
+                    endDate: "2024-04-30"
+                },
+                {
+                    id: 2,
+                    name: "데이터베이스 마이그레이션",
+                    description: "기존 DB를 클라우드 환경으로 마이그레이션",
+                    manager: "이영희",
+                    team: "인프라팀",
+                    status: "planning",
+                    priority: "medium",
+                    progress: 25,
+                    startDate: "2024-03-01",
+                    endDate: "2024-06-15"
+                },
+                {
+                    id: 3,
+                    name: "보안 시스템 업그레이드",
+                    description: "최신 보안 기술 적용 및 취약점 보완",
+                    manager: "박민수",
+                    team: "보안팀",
+                    status: "completed",
+                    priority: "high",
+                    progress: 100,
+                    startDate: "2023-11-01",
+                    endDate: "2024-02-28"
+                }
+            ];
+
+            projects = sampleProjects;
+            renderProjects();
+            updateStats();
+        }
+
+        function openModal(projectId = null) {
+            const modal = document.getElementById('projectModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const form = document.getElementById('projectForm');
+
+            if (projectId) {
+                editingProjectId = projectId;
+                modalTitle.textContent = '프로젝트 수정';
+                const project = projects.find(p => p.id === projectId);
+                
+                document.getElementById('projectName').value = project.name;
+                document.getElementById('projectDescription').value = project.description;
+                document.getElementById('projectManager').value = project.manager;
+                document.getElementById('projectTeam').value = project.team;
+                document.getElementById('projectStatus').value = project.status;
+                document.getElementById('projectPriority').value = project.priority;
+                document.getElementById('projectProgress').value = project.progress;
+                document.getElementById('projectStartDate').value = project.startDate;
+                document.getElementById('projectEndDate').value = project.endDate;
+            } else {
+                editingProjectId = null;
+                modalTitle.textContent = '새 프로젝트 추가';
+                form.reset();
+                
+                // 기본값 설정
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('projectStartDate').value = today;
+                document.getElementById('projectProgress').value = 0;
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('projectModal').style.display = 'none';
+            editingProjectId = null;
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const formData = {
+                name: document.getElementById('projectName').value,
+                description: document.getElementById('projectDescription').value,
+                manager: document.getElementById('projectManager').value,
+                team: document.getElementById('projectTeam').value,
+                status: document.getElementById('projectStatus').value,
+                priority: document.getElementById('projectPriority').value,
+                progress: parseInt(document.getElementById('projectProgress').value),
+                startDate: document.getElementById('projectStartDate').value,
+                endDate: document.getElementById('projectEndDate').value
+            };
+
+            if (editingProjectId) {
+                // 수정
+                const projectIndex = projects.findIndex(p => p.id === editingProjectId);
+                projects[projectIndex] = { ...projects[projectIndex], ...formData };
+            } else {
+                // 새 프로젝트 추가
+                const newProject = {
+                    id: Date.now(),
+                    ...formData
+                };
+                projects.push(newProject);
+            }
+
+            closeModal();
+            renderProjects();
+            updateStats();
+        }
+
+        function deleteProject(projectId) {
+            if (confirm('정말로 이 프로젝트를 삭제하시겠습니까?')) {
+                projects = projects.filter(p => p.id !== projectId);
+                renderProjects();
+                updateStats();
+            }
+        }
+
+        function updateProgress(projectId, newProgress) {
+            const project = projects.find(p => p.id === projectId);
+            if (project) {
+                project.progress = Math.max(0, Math.min(100, newProgress));
+                renderProjects();
+                updateStats();
+            }
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'planning': '기획 중',
+                'in-progress': '진행 중',
+                'testing': '테스트',
+                'completed': '완료',
+                'on-hold': '보류'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getPriorityText(priority) {
+            const priorityMap = {
+                'high': '높음',
+                'medium': '보통',
+                'low': '낮음'
+            };
+            return priorityMap[priority] || priority;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ko-KR');
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            const statusFilter = document.getElementById('statusFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+
+            let filteredProjects = projects;
+
+            if (statusFilter) {
+                filteredProjects = filteredProjects.filter(p => p.status === statusFilter);
+            }
+
+            if (priorityFilter) {
+                filteredProjects = filteredProjects.filter(p => p.priority === priorityFilter);
+            }
+
+            if (filteredProjects.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>프로젝트가 없습니다</h3>
+                        <p>새 프로젝트를 추가하거나 필터를 조정해보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const projectsHTML = filteredProjects.map(project => `
+                <div class="project-card fade-in">
+                    <div class="project-header">
+                        <div>
+                            <div class="project-title">${project.name}</div>
+                            <p style="color: #666; font-size: 14px;">매니저: ${project.manager}</p>
+                        </div>
+                        <span class="project-status status-${project.status}">
+                            ${getStatusText(project.status)}
+                        </span>
+                    </div>
+                    
+                    <div class="project-info">
+                        <p><strong>설명:</strong> ${project.description}</p>
+                        <p><strong>팀:</strong> ${project.team}</p>
+                        <p><strong>우선순위:</strong> ${getPriorityText(project.priority)}</p>
+                        <p><strong>기간:</strong> ${formatDate(project.startDate)} ~ ${formatDate(project.endDate)}</p>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>진척률</span>
+                            <span>${project.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${project.progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="project-actions">
+                        <button class="btn-small btn-edit" onclick="openModal(${project.id})">수정</button>
+                        <button class="btn-small" onclick="updateProgress(${project.id}, ${project.progress + 10})" 
+                                ${project.progress >= 100 ? 'disabled' : ''}>+10%</button>
+                        <button class="btn-small" onclick="updateProgress(${project.id}, ${project.progress - 10})" 
+                                ${project.progress <= 0 ? 'disabled' : ''}>-10%</button>
+                        <button class="btn-small btn-delete" onclick="deleteProject(${project.id})">삭제</button>
+                    </div>
+                </div>
+            `).join('');
+
+            grid.innerHTML = projectsHTML;
+        }
+
+        function updateStats() {
+            const totalProjects = projects.length;
+            const activeProjects = projects.filter(p => p.status === 'in-progress').length;
+            const completedProjects = projects.filter(p => p.status === 'completed').length;
+            const avgProgress = totalProjects > 0 ? Math.round(projects.reduce((sum, p) => sum + p.progress, 0) / totalProjects) : 0;
+
+            document.getElementById('totalProjects').textContent = totalProjects;
+            document.getElementById('activeProjects').textContent = activeProjects;
+            document.getElementById('completedProjects').textContent = completedProjects;
+            document.getElementById('avgProgress').textContent = avgProgress + '%';
+        }
+
+        function filterProjects() {
+            renderProjects();
+        }
+
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('projectModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // 폼 제출 이벤트 리스너
+        document.getElementById('projectForm').addEventListener('submit', handleFormSubmit);
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSampleData();
+        });
+    </script>
+</body>
+</html>
